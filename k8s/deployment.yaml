@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: k8s-ts-poc
+  labels:
+    app: k8s-ts-poc
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: k8s-ts-poc
+  template:
+    metadata:
+      labels:
+        app: k8s-ts-poc
+    spec:
+      containers:
+      - name: app
+        image: k8s-ts-poc:0.1.0
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 3000
+        env:
+        - name: PORT
+          value: "3000"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 3
+          periodSeconds: 5
